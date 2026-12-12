@@ -75,7 +75,7 @@ src/
   Book.java             Book model and category list
 lib/sqlite-jdbc.jar     SQLite JDBC driver (3.47.1.0)
 library.db              SQLite database with sample data
-schema.sql              SQL dump of library.db
+schema.sql              Tables and sample data of library.db
 Report/                 Project report (DOCX and PDF)
 Screenshots/            35 UI and test screenshots
 dev/                    Local report builder (make_report.py) and headless check script (Harness.java)
