@@ -10,7 +10,7 @@ CS342 Visual Programming group project (Section 6415, Qassim University). A Java
 | ابراهيم سليمان ابراهيم السكيتي | 452106906 | Database and library rules |
 | سامر عبدالعزيز الحربي | 421108031 | Student and librarian screens, testing |
 
-See [Team Split and Demo Guide.md](Team%20Split%20and%20Demo%20Guide.md) for the week 18 presentation walkthrough.
+See [Team Split and Demo Guide.md](Team%20Split%20and%20Demo%20Guide.md) for how the system works and the questions to expect in the week 18 discussion.
 
 ## How to run
 
