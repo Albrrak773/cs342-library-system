@@ -2,17 +2,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.HashMap;
-import java.util.Map;
 
 // Handles student registration and login for both students and librarians.
 public class AuthService {
-
-    private static final int MAX_ATTEMPTS = 3;
-    private static final long LOCK_MS = 30000;
-
-    private Map<String, Integer> failedAttempts = new HashMap<>();
-    private Map<String, Long> lockedUntil = new HashMap<>();
 
     public User login(String emailText, String password) throws LibraryException {
         String email = Validator.email(emailText);
@@ -20,26 +12,10 @@ public class AuthService {
             throw LibraryException.warning("Password is required.");
         }
 
-        Long until = lockedUntil.get(email);
-        if (until != null && until > System.currentTimeMillis()) {
-            long secondsLeft = (until - System.currentTimeMillis()) / 1000 + 1;
-            throw LibraryException.error("Too many failed attempts. Try again in " + secondsLeft + " seconds.");
-        }
-
         User user = checkCredentials(email, password);
         if (user == null) {
-            int count = failedAttempts.getOrDefault(email, 0) + 1;
-            if (count >= MAX_ATTEMPTS) {
-                failedAttempts.remove(email);
-                lockedUntil.put(email, System.currentTimeMillis() + LOCK_MS);
-                throw LibraryException.error("Invalid email or password. Login is locked for 30 seconds after 3 failed attempts.");
-            }
-            failedAttempts.put(email, count);
-            throw LibraryException.error("Invalid email or password. Attempt " + count + " of " + MAX_ATTEMPTS + ".");
+            throw LibraryException.error("Invalid email or password.");
         }
-
-        failedAttempts.remove(email);
-        lockedUntil.remove(email);
         return user;
     }
 

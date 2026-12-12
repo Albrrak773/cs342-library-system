@@ -396,8 +396,8 @@ p("Validation and rule violations throw a custom `LibraryException` carrying a u
   "`NumberFormatException`.")
 table(["#", "Scenario", "Where it is detected", "Message shown", "Type"], [
     ["E1", "Invalid email format", "Validator.email() (regex)", "Please enter a valid email address...", "Warning"],
-    ["E2", "Wrong email or password", "AuthService.login()", "Invalid email or password. Attempt 1 of 3.", "Error"],
-    ["E3", "3 failed login attempts", "AuthService.login()", "...Login is locked for 30 seconds...", "Error"],
+    ["E2", "Wrong email or password", "AuthService.login()", "Invalid email or password.", "Error"],
+    ["E3", "Empty password at login", "AuthService.login()", "Password is required.", "Warning"],
     ["E4", "Password too short / weak", "Validator.newPassword()",
      "Password must be at least 8 characters... / must contain an uppercase letter...", "Warning"],
     ["E5", "Passwords do not match", "Validator.newPassword()", "The two passwords do not match.", "Warning"],
@@ -440,8 +440,8 @@ p("We tested all user flows, input checks, borrowing constraints, role checks, a
   "was verified and captured in the `Screenshots/` folder.")
 table(["ID", "Test", "Expected result", "Result", "Shot"], [
     ["T1", "Log in with \"ahmed@qu\"", "Warning: invalid email format", "Pass", "02"],
-    ["T2", "Log in with a wrong password", "Error: Invalid email or password, attempt 1 of 3", "Pass", "03"],
-    ["T3", "Three wrong passwords, then the right one", "Locked for 30 s; next attempt also refused", "Pass", "04"],
+    ["T2", "Log in with a wrong password", "Error: Invalid email or password", "Pass", "03"],
+    ["T3", "Log in with an empty password", "Warning: Password is required", "Pass", "04"],
     ["T4", "Log in with an unknown email", "Same generic error as a wrong password", "Pass", "-"],
     ["T5", "Sign up with an 8-digit ID", "Warning: exactly 9 digits", "Pass", "06"],
     ["T6", "Sign up with \"faisal123\" / \"short\" / mismatched passwords", "Password policy warnings", "Pass", "07"],
@@ -498,7 +498,6 @@ bullets([
     "(`MessageDigest`). Two users with the same password get different hashes.",
     "**SQL injection protection.** Every query uses `PreparedStatement` with `?` parameters. Entering "
     "`' OR 1=1 --` in the search bar or login field is treated strictly as text (test T23).",
-    "**Failed-login lock.** After 3 wrong password attempts, login for that email is locked for 30 seconds.",
     "**Role-based access.** Librarian accounts cannot be created through the sign-up screen. Librarian "
     "operations check `user.isLibrarian()` inside `LibraryService` as well as in the GUI (test T24).",
 ])
@@ -534,7 +533,7 @@ p("Each team member owned one part of the system and presents their work in the 
 table(["Member", "Part", "Files", "Presents in the demo"], [
     ["عبدالإله عبدالعزيز منصور البراك\n442106350", "Login, sign-up, validation, security, exception handling",
      "LoginPanel, SignUpPanel, AuthService, Validator, LibraryException",
-     "Sign up and login validation, password hashing, login lock, API ethics"],
+     "Sign up and login validation, password hashing, API ethics"],
     ["ابراهيم سليمان ابراهيم السكيتي\n452106906", "Database and library rules",
      "Database, LibraryService, Book, User, library.db, schema.sql",
      "Tables and JDBC connection, borrow/return/reserve rules, transactions, DB failure"],

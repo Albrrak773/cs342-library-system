@@ -54,24 +54,25 @@ public class Harness {
 
         login.emailField.setText("441100001@qu.edu.sa");
         login.passwordField.setText("wrongPass1!");
-        ex = expectThrows("Wrong password attempt 1",
+        ex = expectThrows("Wrong password rejected",
                 () -> auth.login(login.emailField.getText(), new String(login.passwordField.getPassword())),
-                "Invalid email or password. Attempt 1 of 3", JOptionPane.ERROR_MESSAGE);
+                "Invalid email or password.", JOptionPane.ERROR_MESSAGE);
+        check("Wrong password message is plain", ex.getMessage().equals("Invalid email or password."));
         setLoginError(login, ex);
-        shot("03 - Login with a wrong password (error, attempt 1 of 3)", login, dialog(ex));
+        shot("03 - Login with a wrong password (error)", login, dialog(ex));
 
-        expectThrows("Wrong password attempt 2",
-                () -> auth.login("441100001@qu.edu.sa", "wrongPass2!"),
-                "Attempt 2 of 3", JOptionPane.ERROR_MESSAGE);
-        ex = expectThrows("Third failed attempt locks login",
-                () -> auth.login("441100001@qu.edu.sa", "wrongPass3!"),
-                "locked for 30 seconds", JOptionPane.ERROR_MESSAGE);
-        setLoginError(login, ex);
-        shot("04 - Third failed attempt locks the login for 30 seconds", login, dialog(ex));
+        login.passwordField.setText("");
+        ex = expectThrows("Empty password rejected",
+                () -> auth.login(login.emailField.getText(), new String(login.passwordField.getPassword())),
+                "Password is required", JOptionPane.WARNING_MESSAGE);
+        shot("04 - Login with an empty password (warning)", login, dialog(ex));
 
-        expectThrows("Locked account refuses right password",
-                () -> auth.login("441100001@qu.edu.sa", "Student@2026"),
-                "Too many failed attempts", JOptionPane.ERROR_MESSAGE);
+        try {
+            auth.login("441100001@qu.edu.sa", "Student@2026");
+            check("Right password still logs in after wrong ones", true);
+        } catch (LibraryException e) {
+            check("Right password still logs in after wrong ones", false);
+        }
         expectThrows("Unknown email gives generic error",
                 () -> auth.login("nobody@qu.edu.sa", "Student@2026"),
                 "Invalid email or password", JOptionPane.ERROR_MESSAGE);

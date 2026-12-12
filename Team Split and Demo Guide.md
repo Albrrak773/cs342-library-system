@@ -10,7 +10,7 @@ Files: `LoginPanel`, `SignUpPanel`, `AuthService`, `Validator`, `LibraryExceptio
 
 Show live:
 1. Log in with `ahmed@qu` -> invalid email warning (`Validator.email`).
-2. Wrong password three times -> "Attempt 1 of 3", then locked for 30 s (`AuthService.login`).
+2. Wrong password -> "Invalid email or password." error (`AuthService.login`).
 3. Sign up with an 8-digit ID, weak password `faisal123`, mismatched passwords, duplicate email -> warnings.
 4. Sign up properly, then log in with the new account.
 

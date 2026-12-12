@@ -66,7 +66,7 @@ src/
   SignUpPanel.java      Student sign-up screen
   StudentPanel.java     Book Catalog, My Loans, and My Reservations tabs
   LibrarianPanel.java   Manage Books, Circulation, Active Loans, and Reservations tabs
-  AuthService.java      Login, registration, and 3-attempt lockout
+  AuthService.java      Login and registration
   LibraryService.java   Library rules and JDBC queries
   Database.java         SQLite connection, schema creation, sample data, SHA-256 hashing
   Validator.java        Email regex, password policy, 9-digit student ID, copy count checks
@@ -86,4 +86,4 @@ dev/                    Local report builder (make_report.py) and headless check
 - **Student:** search by title or author, filter by category, borrow and return books, view active loans or full history, reserve unavailable books, and cancel reservations.
 - **Librarian:** add, update, and delete books, lend and return books at the desk by student ID, view active loans (overdue rows marked) with student ID filtering, and view reservations by status.
 - **Borrowing constraints:** maximum 3 active loans per student, no duplicate active loan of the same book, no borrowing when `available_copies == 0`. Returning a book increments `available_copies` and moves the oldest `WAITING` reservation to `READY`. That copy is then held for the student who reserved it: nobody else can borrow it (also not at the librarian's desk), and the catalog's Available column does not count it.
-- **Security and validation:** salted SHA-256 password hashes, `PreparedStatement` for every query, 30-second lock after 3 failed login attempts, role checks in `LibraryService`, and safe error dialogs that hide SQL and file paths.
+- **Security and validation:** salted SHA-256 password hashes, `PreparedStatement` for every query, role checks in `LibraryService`, and safe error dialogs that hide SQL and file paths.
