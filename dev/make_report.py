@@ -264,8 +264,6 @@ table(["Element", "Type", "Purpose and event"], [
     ["Password", "JPasswordField", "Hidden password field. Pressing Enter also triggers login."],
     ["Log In", "JButton", "Checks credentials and opens the student or librarian screen, or shows an error."],
     ["Create a student account", "JButton", "Switches to the Sign Up page."],
-    ["Status label", "JLabel", "Displays the latest login error in red below the fields."],
-    ["Hint label", "JLabel", "Reminds librarians to use their assigned library account."],
 ], widths=[4, 3, 9.5])
 
 doc.add_heading("2.2 Sign Up page", level=2)

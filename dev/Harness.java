@@ -362,8 +362,6 @@ public class Harness {
 
     static void setLoginError(LoginPanel p, LibraryException ex) {
         p.passwordField.setText("");
-        p.statusLabel.setText(ex.getMessage());
-        p.statusLabel.setForeground(new Color(180, 30, 30));
     }
 
     static void setCircError(LibrarianPanel p, LibraryException ex) {

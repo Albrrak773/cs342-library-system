@@ -1,5 +1,4 @@
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagLayout;
@@ -18,7 +17,6 @@ public class LoginPanel extends JPanel {
     JPasswordField passwordField = new JPasswordField(22);
     JButton loginButton = new JButton("Log In");
     JButton signUpButton = new JButton("Create a student account");
-    JLabel statusLabel = new JLabel(" ");
 
     private AuthService auth;
     private MainFrame frame;
@@ -42,21 +40,13 @@ public class LoginPanel extends JPanel {
         buttons.add(loginButton);
         buttons.add(signUpButton);
 
-        JLabel hint = new JLabel("Librarians use the account the library gave them.");
-        hint.setForeground(new Color(90, 90, 90));
-
-        JPanel south = new JPanel(new BorderLayout(0, 8));
-        south.add(statusLabel, BorderLayout.NORTH);
-        south.add(buttons, BorderLayout.CENTER);
-        south.add(hint, BorderLayout.SOUTH);
-
         JPanel card = new JPanel(new BorderLayout(0, 12));
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createTitledBorder("Log in"),
                 BorderFactory.createEmptyBorder(12, 16, 12, 16)));
         card.add(title, BorderLayout.NORTH);
         card.add(fields, BorderLayout.CENTER);
-        card.add(south, BorderLayout.SOUTH);
+        card.add(buttons, BorderLayout.SOUTH);
         add(card);
 
         loginButton.addActionListener(e -> logIn());
@@ -74,8 +64,6 @@ public class LoginPanel extends JPanel {
             frame.showHome(user);
         } catch (LibraryException ex) {
             passwordField.setText("");
-            statusLabel.setText(ex.getMessage());
-            statusLabel.setForeground(new Color(180, 30, 30));
             JOptionPane.showMessageDialog(this, ex.getMessage(), ex.getDialogTitle(), ex.getMessageType());
         }
     }
@@ -83,6 +71,5 @@ public class LoginPanel extends JPanel {
     private void clearFields() {
         emailField.setText("");
         passwordField.setText("");
-        statusLabel.setText(" ");
     }
 }
