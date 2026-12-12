@@ -15,7 +15,10 @@ public class LibraryService {
     public List<Book> searchBooks(String text, String category) throws LibraryException {
         String pattern = "%" + (text == null ? "" : text.trim()) + "%";
         String cat = (category == null) ? "All" : category;
-        String sql = "SELECT book_id, title, author, category, total_copies, available_copies"
+        // Available = copies anyone can borrow now (copies held for READY reservations are not counted)
+        String sql = "SELECT book_id, title, author, category, total_copies,"
+                + " max(0, available_copies - (SELECT COUNT(*) FROM reservations r"
+                + " WHERE r.book_id = books.book_id AND r.status = 'READY')) AS available_copies"
                 + " FROM books"
                 + " WHERE (title LIKE ? OR author LIKE ?)"
                 + " AND (? = 'All' OR category = ?)"
@@ -153,9 +156,13 @@ public class LibraryService {
                         + MAX_ACTIVE_LOANS + " books at a time. Return a book first.");
             }
 
-            // 3. Check available copies
-            int available = getAvailableCopies(conn, bookId);
+            // 3. Check available copies (a copy held for another student's READY reservation is not free)
+            int available = getAvailableCopies(conn, bookId, studentId);
             if (available <= 0) {
+                if (readyReservationsForOthers(conn, bookId, studentId) > 0) {
+                    throw LibraryException.error("This book is unavailable: the returned copy is held "
+                            + "for a student who reserved it. You can reserve it too.");
+                }
                 throw LibraryException.error("This book is unavailable: no copy is free right now. "
                         + "You can reserve it, and you will be notified when a copy is returned.");
             }
@@ -267,7 +274,7 @@ public class LibraryService {
                 }
             }
 
-            if (getAvailableCopies(conn, bookId) > 0) {
+            if (getAvailableCopies(conn, bookId, studentId) > 0) {
                 throw LibraryException.warning(
                         "A copy is available now, so there is no need to reserve it. Click Borrow instead.");
             }
@@ -468,10 +475,23 @@ public class LibraryService {
         }
     }
 
-    private int getAvailableCopies(Connection conn, int bookId) throws SQLException {
+    // Free copies for this student: copies on the shelf minus copies held for other students' READY reservations
+    private int getAvailableCopies(Connection conn, int bookId, String studentId) throws SQLException {
         String sql = "SELECT available_copies FROM books WHERE book_id = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, bookId);
+            try (ResultSet rs = ps.executeQuery()) {
+                int onShelf = rs.next() ? rs.getInt(1) : 0;
+                return onShelf - readyReservationsForOthers(conn, bookId, studentId);
+            }
+        }
+    }
+
+    private int readyReservationsForOthers(Connection conn, int bookId, String studentId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM reservations WHERE book_id = ? AND status = 'READY' AND student_id <> ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, bookId);
+            ps.setString(2, studentId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getInt(1) : 0;
             }

@@ -27,7 +27,7 @@ Show live:
 1. Open `schema.sql` (or `library.db`): the 5 tables and hashed passwords.
 2. As Ahmed (2 loans): borrow Clean Code (now 3 of 3), try Java again (duplicate warning), try a 4th book (limit error).
 3. As a new student: try borrowing Computer Graphics (unavailable error), then reserve it (`WAITING`).
-4. As the librarian in Circulation: return Computer Graphics for `441100002` -> available copies go back to 1 and the reservation becomes `READY`.
+4. As the librarian in Circulation: return Computer Graphics for `441100002` -> the reservation becomes `READY` and the copy is held for that student: Available stays 0, and lending it to Sara again is refused ("held for a student who reserved it"). Only the student who reserved it can borrow it.
 
 Be ready to explain:
 - **JDBC connection**: `DriverManager.getConnection("jdbc:sqlite:library.db")` with `PRAGMA foreign_keys = ON`. Every query uses try-with-resources to close connections cleanly.

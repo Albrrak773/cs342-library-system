@@ -375,13 +375,16 @@ code('// LibraryService.borrowBook()\n'
      'int active = activeLoansForStudent(conn, studentId);\n'
      'if (active >= MAX_ACTIVE_LOANS)\n'
      '    throw LibraryException.error("Borrowing limit reached: ...");\n'
-     'int available = getAvailableCopies(conn, bookId);\n'
+     '// copies held for other students\' READY reservations do not count\n'
+     'int available = getAvailableCopies(conn, bookId, studentId);\n'
      'if (available <= 0)\n'
      '    throw LibraryException.error("This book is unavailable: ...");')
 p("When a book has no available copies, a student can reserve it (status `WAITING`). When a copy "
   "is returned, `available_copies` increases by 1 and the oldest `WAITING` reservation for that "
-  "book changes to `READY` so the student sees it is available to borrow. Once the student borrows "
-  "the book, their reservation status changes to `COMPLETED`.")
+  "book changes to `READY` so the student sees it is available to borrow. That copy is held for "
+  "them: other students (and the librarian lending at the desk) cannot borrow it, and the catalog "
+  "does not count it as available. Once the student borrows the book, their reservation status "
+  "changes to `COMPLETED`.")
 
 # ------------------------------------------------------------------ 4 exceptions
 page_break()
@@ -404,7 +407,8 @@ table(["#", "Scenario", "Where it is detected", "Message shown", "Type"], [
     ["E7", "Name with digits or too short", "Validator.fullName()", "Full name must be 3 to 60 letters...", "Warning"],
     ["E8", "Email or student ID already registered", "AuthService.register()",
      "This email is already registered... / An account with this student ID already exists.", "Warning"],
-    ["E9", "Book unavailable (0 copies)", "LibraryService.borrowBook()", "This book is unavailable...", "Error"],
+    ["E9", "Book unavailable (0 copies, or the copy is held for a READY reservation)", "LibraryService.borrowBook()",
+     "This book is unavailable... / ...held for a student who reserved it.", "Error"],
     ["E10", "Borrowing limit (3) reached", "LibraryService.borrowBook()", "Borrowing limit reached...", "Error"],
     ["E11", "Duplicate active loan", "LibraryService.borrowBook()", "...already has an active loan of this book.", "Warning"],
     ["E12", "Unregistered student ID at the desk", "LibraryService.checkRegisteredStudent()",
